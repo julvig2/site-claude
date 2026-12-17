@@ -42,7 +42,7 @@ Tu peux aussi ajouter une rediff à la main dans la liste `redifs` de `assets/js
 
 ### Changer les couleurs
 
-En haut de `assets/css/style.css`, modifie `--accent` et `--accent-2`.
+Dans `assets/css/style.css`, bloc « Thème moderne » : modifie `--accent` et `--accent-2` (les deux couleurs du dégradé), et `--accent-rgb` / `--accent-2-rgb` (les mêmes couleurs écrites « R, G, B », pour les halos). Actuellement : rouge `#ef4444` → orange `#f97316`.
 
 ## Bouton « Live »
 
