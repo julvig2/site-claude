@@ -142,8 +142,11 @@ function pied() {
     .join("");
   return `
     <div class="conteneur pied-inner">
+      <div class="pied-marque">
+        <a class="logo" href="index.html">${echapper(SITE.nom)}</a>
+        <p>© ${new Date().getFullYear()} ${echapper(SITE.nom)} · Rediffs de stream</p>
+      </div>
       <div class="reseaux">${reseaux}</div>
-      <p>© ${new Date().getFullYear()} ${echapper(SITE.nom)}</p>
     </div>`;
 }
 
@@ -217,6 +220,15 @@ function pageAccueil() {
   const derniere = liste[0];
   $("#hero-titre").textContent = SITE.nom;
   $("#hero-slogan").textContent = SITE.slogan;
+  // Petits chiffres sous les boutons : nombre de rediffs, catégories, date de la dernière
+  const nbCategories = new Set(liste.map((r) => r.categorie).filter(Boolean)).size;
+  $("#hero-chiffres").innerHTML = liste.length
+    ? [
+        `<span><strong>${liste.length}</strong>rediff${liste.length > 1 ? "s" : ""}</span>`,
+        nbCategories ? `<span><strong>${nbCategories}</strong>catégorie${nbCategories > 1 ? "s" : ""}</span>` : "",
+        derniere?.date ? `<span>Dernière le <strong>${formaterDate(derniere.date)}</strong></span>` : "",
+      ].join("")
+    : "";
 
   if (derniere) {
     $("#derniere").innerHTML = `
