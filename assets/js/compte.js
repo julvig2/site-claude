@@ -9,6 +9,7 @@
 const CLE_JETON = "julvig_jeton_twitch";
 const CLE_ETAT = "julvig_etat_oauth";
 const CLE_RETOUR = "julvig_page_retour";
+const CLE_ERREUR = "julvig_erreur_connexion";
 
 function stockage(action, cle, valeur) {
   try {
@@ -133,6 +134,7 @@ function traiterRetourTwitch() {
   if (retour) {
     const cible = new URL(retour, location.href);
     if (cible.origin === location.origin && cible.pathname !== location.pathname) {
+      if (erreur) stockage("ecrire", CLE_ERREUR, erreur); // affichée sur la page de départ
       location.replace(cible.href);
       return { erreur, redirige: true };
     }
@@ -141,3 +143,10 @@ function traiterRetourTwitch() {
 }
 
 let ERREUR_CONNEXION = "";
+
+// Erreur de connexion notée juste avant de revenir sur cette page (lue une seule fois)
+function erreurConnexionGardee() {
+  const e = stockage("lire", CLE_ERREUR) || "";
+  if (e) stockage("effacer", CLE_ERREUR);
+  return e;
+}

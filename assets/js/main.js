@@ -2,10 +2,10 @@
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
+// Rend un texte sûr à mettre dans le HTML, y compris dans un attribut (value="...", title="...")
+const ENTITES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 function echapper(texte) {
-  const div = document.createElement("div");
-  div.textContent = texte == null ? "" : String(texte);
-  return div.innerHTML;
+  return (texte == null ? "" : String(texte)).replace(/[&<>"']/g, (c) => ENTITES[c]);
 }
 
 function formaterDate(iso) {
@@ -69,6 +69,7 @@ async function chargerRedifs() {
     const rep = await fetch(`${SITE.api.replace(/\/$/, "")}/redifs`, { cache: "no-store" });
     if (!rep.ok) return;
     const enLigne = await rep.json();
+    if (!Array.isArray(enLigne)) return;
     const ids = new Set(SITE.redifs.map((r) => r.id));
     REDIFS = [...SITE.redifs, ...enLigne.filter((r) => !ids.has(r.id))];
   } catch {
@@ -164,8 +165,9 @@ function deconnexionSite() {
 
 // La connexion Twitch a échoué : on le dit au lieu de revenir en silence sur « Connexion »
 function afficherErreurConnexion(err) {
-  const texte =
-    err.statut === 401
+  const texte = err.texte
+    ? err.texte
+    : err.statut === 401
       ? "Ta connexion Twitch n'a pas été acceptée par le serveur du site. Réessaie ; si ça recommence, le serveur du site est peut-être mal configuré."
       : `Connexion impossible : le serveur du site ne répond pas${err.statut ? ` (erreur ${err.statut})` : ""}. Réessaie dans quelques minutes.`;
   const bandeau = document.createElement("div");
@@ -195,7 +197,9 @@ async function chargerParametres() {
     p = null;
   }
   try {
-    const rep = await fetch(urlApi("/parametres"), { cache: "no-store", signal: AbortSignal.timeout(2500) });
+    // AbortSignal.timeout n'existe pas sur les vieux Safari : sans lui, on attend simplement la réponse
+    const signal = typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(2500) : undefined;
+    const rep = await fetch(urlApi("/parametres"), { cache: "no-store", signal });
     if (rep.ok) {
       p = await rep.json();
       stockage("ecrire", CLE_PARAMETRES, JSON.stringify(p));
@@ -310,6 +314,7 @@ function pageVideo() {
   const redif = liste.find((r) => r.id === id);
   if (!redif) {
     $("#video").innerHTML = `<p class="vide">Cette rediff n'existe pas. <a href="redifs.html">Voir toutes les rediffs</a></p>`;
+    $("#section-suggestions").hidden = true;
     return;
   }
   document.title = `${redif.titre} — ${SITE.nom}`;
@@ -325,6 +330,7 @@ function pageVideo() {
   });
   const suite = liste.filter((r) => r.id !== id).slice(0, 4);
   $("#suggestions").innerHTML = suite.map(carte).join("");
+  $("#section-suggestions").hidden = suite.length === 0;
   afficherReactions(redif);
 }
 
@@ -587,9 +593,9 @@ function pageAPropos() {
 function pageSoutenir() {
   // Ko-fi fournit un panneau de don à intégrer : le paiement (carte, PayPal) se fait
   // directement sur la page, de façon sécurisée par Ko-fi.
-  const pseudoKofi = (SITE.don.match(/ko-fi\.com\/([^/?#]+)/i) || [])[1];
+  const pseudoKofi = (String(SITE.don || "").match(/ko-fi\.com\/([^/?#]+)/i) || [])[1];
   if (!pseudoKofi) {
-    $("#panneau-don").innerHTML = `<p class="vide">Aucun lien Ko-fi configuré dans contenu.js.</p>`;
+    $("#panneau-don").innerHTML = `<p class="vide">Les dons ne sont pas ouverts pour le moment. Merci quand même ♥</p>`;
     return;
   }
   $("#panneau-don").innerHTML = `
@@ -676,7 +682,7 @@ function afficherLive(plateforme) {
 document.addEventListener("DOMContentLoaded", async () => {
   const retour = traiterRetourTwitch(); // défini dans compte.js
   if (retour.redirige) return; // on repart vers la page où la connexion a été demandée
-  ERREUR_CONNEXION = retour.erreur;
+  ERREUR_CONNEXION = retour.erreur || erreurConnexionGardee();
 
   const page = document.body.dataset.page;
   PAGE = page;
@@ -699,6 +705,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   quiSuisJe().then((moi) => {
     afficherEntete(moi);
     if (!moi && avaitUnJeton && ERREUR_COMPTE && page !== "admin") afficherErreurConnexion(ERREUR_COMPTE);
+    else if (ERREUR_CONNEXION && !["admin", "video"].includes(page)) afficherErreurConnexion({ texte: ERREUR_CONNEXION });
   });
 
   verifierLive();

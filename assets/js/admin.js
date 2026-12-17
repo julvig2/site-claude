@@ -21,7 +21,7 @@ function seDeconnecter() {
 }
 
 // Doit correspondre à VERSION_SERVEUR dans worker/worker.js
-const VERSION_SERVEUR_ATTENDUE = 9;
+const VERSION_SERVEUR_ATTENDUE = 10;
 
 const ONGLETS = [
   ["tableau", "📊 Tableau de bord"],
@@ -629,10 +629,16 @@ function afficherSauvegarde(retour = "") {
 
 let enEdition = null; // id de la rediff en cours de modification
 
+// Date du jour en heure de France (toISOString donnerait la veille juste après minuit)
+function dateDuJour() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 function reinitialiserFormulaire() {
   const f = $("#formulaire");
   f.reset();
-  f.date.value = new Date().toISOString().slice(0, 10);
+  f.date.value = dateDuJour();
   enEdition = null;
   $("#titre-formulaire").textContent = "Publier une rediff";
   $("#envoyer").textContent = "Publier";

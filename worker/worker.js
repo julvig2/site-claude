@@ -54,7 +54,7 @@
  */
 
 // Augmente à chaque nouvelle version : l'Administration prévient si Cloudflare a un ancien code.
-const VERSION_SERVEUR = 9;
+const VERSION_SERVEUR = 10;
 
 const CLE = "redifs";
 const CHAMPS = ["titre", "date", "duree", "categorie", "source", "video", "description", "chapitres"];
@@ -91,6 +91,9 @@ function json(donnees, statut = 200, entetes = {}) {
 
 const erreur = (message, statut) => json({ erreur: message }, statut);
 
+// Corps de requête JSON, ou null s'il est illisible (la validation renvoie alors un message clair)
+const lireJson = (requete) => requete.json().catch(() => null);
+
 async function lireRedifs(env) {
   return (await env.REDIFS.get(CLE, "json")) || [];
 }
@@ -106,7 +109,9 @@ async function utilisateur(requete, env) {
   const rep = await fetch("https://id.twitch.tv/oauth2/validate", {
     headers: { Authorization: `OAuth ${m[1]}` },
   });
-  if (!rep.ok) return null;
+  if (rep.status === 401 || rep.status === 400) return null; // jeton invalide ou expiré
+  // Twitch en panne : ce n'est pas la faute du jeton, on ne déconnecte pas la personne
+  if (!rep.ok) throw Object.assign(new Error("Twitch ne répond pas, réessaie dans un instant."), { statut: 503 });
   const infos = await rep.json();
   // Le jeton doit venir de NOTRE application Twitch, pas d'une autre.
   if (infos.client_id !== env.TWITCH_CLIENT_ID) return null;
@@ -177,7 +182,7 @@ function nettoyerInfos(entree) {
     }
     if (!r.titre) return { erreur: "Chaque carte doit avoir un titre." };
     // Seuls les vrais liens web sont acceptés (pas de "javascript:" etc.)
-    if (r.lien && !/^https?:\/\/[^\s]+$/i.test(r.lien)) {
+    if (r.lien && !/^https?:\/\/[^\s"'<>]+$/i.test(r.lien)) {
       return { erreur: `Lien invalide pour « ${r.titre} » : il doit commencer par https://` };
     }
     infos.push(r);
@@ -821,9 +826,9 @@ export default {
     if (requete.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
 
     const url = new URL(requete.url);
-    const [, ressource, id, sousId, sousSousId] = url.pathname.split("/").map((x) => decodeURIComponent(x || ""));
 
     try {
+      const [, ressource, id, sousId, sousSousId] = url.pathname.split("/").map((x) => decodeURIComponent(x || ""));
       if (requete.method === "GET" && ressource === "redifs" && !id) {
         return json(await lireRedifs(env), 200, { "Cache-Control": "no-store" });
       }
@@ -961,7 +966,7 @@ export default {
       }
 
       if (requete.method === "PUT" && ressource === "infos" && !id) {
-        const { infos, erreur: msg } = nettoyerInfos(await requete.json());
+        const { infos, erreur: msg } = nettoyerInfos(await lireJson(requete));
         if (msg) return erreur(msg, 400);
         await env.REDIFS.put("infos", JSON.stringify(infos));
         return json(infos);
@@ -971,7 +976,7 @@ export default {
         const liste = await lireRedifs(env);
 
         if (requete.method === "POST" && !id) {
-          const { redif, erreur: msg } = nettoyer(await requete.json());
+          const { redif, erreur: msg } = nettoyer(await lireJson(requete));
           if (msg) return erreur(msg, 400);
           redif.id = nouvelId(redif.titre);
           liste.push(redif);
@@ -983,7 +988,7 @@ export default {
         if (id && index === -1) return erreur("Rediff introuvable.", 404);
 
         if (requete.method === "PUT" && id) {
-          const { redif, erreur: msg } = nettoyer(await requete.json());
+          const { redif, erreur: msg } = nettoyer(await lireJson(requete));
           if (msg) return erreur(msg, 400);
           liste[index] = { ...redif, id };
           await ecrireRedifs(env, liste);
@@ -1000,6 +1005,8 @@ export default {
 
       return erreur("Route inconnue.", 404);
     } catch (e) {
+      if (e instanceof URIError) return erreur("Adresse invalide.", 400);
+      if (e.statut) return erreur(e.message, e.statut);
       return erreur("Erreur du serveur : " + e.message, 500);
     }
   },

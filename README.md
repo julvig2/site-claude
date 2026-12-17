@@ -62,6 +62,10 @@ Le **propriétaire** est le pseudo Twitch de la variable `ADMIN_LOGIN` dans Clou
 2. Dans **Source**, choisis « Deploy from a branch », sélectionne la branche principale et le dossier `/ (root)`, puis clique sur **Save**.
 3. Au bout d'une minute, le site est en ligne sur `https://<ton-pseudo>.github.io/<nom-du-depot>/`.
 
+## Tests
+
+Le dossier [`tests/`](tests/README.md) contient des tests automatiques qui vérifient tout le site dans un vrai navigateur.
+
 ## Voir le site sur ton ordinateur
 
 Dans le dossier du site, lance :
