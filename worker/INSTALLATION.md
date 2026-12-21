@@ -12,7 +12,7 @@ Il y a 3 choses à faire, une seule fois, environ 15 minutes en tout. Tout est *
 1. Va sur https://dev.twitch.tv/console/apps/create (connecte-toi avec ton compte Twitch).
 2. Remplis :
    - **Nom** : `Site Julvig` (n'importe quel nom libre)
-   - **URL de redirection OAuth** : `https://julvig2.github.io/site-claude/admin.html`
+   - **URL de redirection OAuth** : `https://julvig.pages.dev/admin.html` (l'adresse de ton site Cloudflare Pages, suivie de `/admin.html`)
    - **Catégorie** : `Website Integration`
    - **Type de client** : `Public`
 3. Clique sur **Créer**, puis sur **Gérer** à côté de ton application.
