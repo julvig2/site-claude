@@ -83,7 +83,7 @@ ok((await pg.getAttribute('#kofiframe', 'src')).startsWith('https://ko-fi.com/ju
 jetonConnexion = 'annule';
 await aller('a-propos.html', '.btn-connexion');
 await pg.click('.btn-connexion');
-await pg.waitForURL('**/a-propos.html'); await pg.waitForSelector('.bandeau-erreur');
+await pg.waitForURL(/\/a-propos(\.html)?$/); await pg.waitForSelector('.bandeau-erreur');
 ok((await texte('.bandeau-erreur')).includes('Connexion annulée'), 'connexion annulée sur Twitch : le message s’affiche sur la page de départ (bug n°4)');
 
 // ---------- Connexion admin ----------
@@ -172,7 +172,7 @@ await pg.click('.frise .segment >> nth=2');
 ok((await pg.getAttribute('#video iframe', 'src')).includes('start=20040'), 'vidéo : clic sur un chapitre → bon moment');
 jetonConnexion = 'jeton-viewer';
 await pg.click('#connexion-com');
-await pg.waitForURL(`**/video.html?id=${r1.id}`); await pg.waitForSelector('#form-com');
+await pg.waitForURL((u) => /\/video(\.html)?$/.test(u.pathname) && u.searchParams.get('id') === r1.id); await pg.waitForSelector('#form-com');
 ok((await texte('.compte-nom')) === 'unviewer' && !(await pg.$('.lien-administration')), 'viewer connecté depuis la rediff : revient dessus, pas d’onglet Administration');
 await pg.click('#like'); await pg.waitForFunction(() => document.querySelector('#nb-likes').textContent === '1');
 ok(true, 'viewer : like');

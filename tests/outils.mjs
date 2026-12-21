@@ -13,9 +13,17 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 // Sert les fichiers du site sur http://localhost:<port>
 export async function serveurSite() {
   const serveur = createServer(async (req, res) => {
-    const chemin = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
+    const adresse = new URL(req.url, 'http://x');
+    let chemin = normalize(decodeURIComponent(adresse.pathname)).replace(/^(\.\.[/\\])+/, '');
+    // PAGES=1 : imite Cloudflare Pages (/page.html -> 308 /page, et /page sert page.html)
+    if (process.env.PAGES === '1' && chemin.endsWith('.html')) {
+      const propre = chemin === '/index.html' ? '/' : chemin.slice(0, -5);
+      res.writeHead(308, { Location: propre + adresse.search }); res.end(); return;
+    }
+    if (chemin === '/') chemin = '/index.html';
+    else if (process.env.PAGES === '1' && !extname(chemin)) chemin += '.html';
     try {
-      const contenu = await readFile(join(RACINE, chemin === '/' ? 'index.html' : chemin));
+      const contenu = await readFile(join(RACINE, chemin));
       res.writeHead(200, { 'Content-Type': TYPES[extname(chemin)] || 'application/octet-stream' });
       res.end(contenu);
     } catch {

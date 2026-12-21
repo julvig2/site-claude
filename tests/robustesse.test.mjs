@@ -90,7 +90,7 @@ for (const [cas, reponseMoi, attendu] of [
   const errs = []; pg.on('pageerror', (e) => errs.push(e.message));
   await pg.goto(`${site.url}/a-propos.html`); await pg.waitForSelector('.btn-connexion');
   await pg.click('.btn-connexion');
-  await pg.waitForURL('**/a-propos.html'); await pg.waitForTimeout(1500);
+  await pg.waitForURL(/\/a-propos(\.html)?$/); await pg.waitForTimeout(1500);
   if (attendu) ok(!!(await pg.$('.btn-connexion')) && (await pg.textContent('.bandeau-erreur')).includes(attendu), `connexion, ${cas} : message « …${attendu}… »`);
   else ok(!(await pg.$('.bandeau-erreur')) && (await pg.textContent('.compte-nom')) === 'julvig2' && !!(await pg.$('.lien-administration')), `connexion, ${cas} : connecté, onglet Administration`);
   ok(errs.length === 0, `connexion, ${cas} : aucune erreur JavaScript`);

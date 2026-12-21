@@ -56,11 +56,17 @@ Sur chaque rediff publiée depuis l'espace admin, les viewers peuvent se connect
 
 Le **propriétaire** est le pseudo Twitch de la variable `ADMIN_LOGIN` dans Cloudflare. Depuis l'onglet **Équipe**, il peut ajouter des **modérateurs** : ils ont accès à toute l'administration, sauf la gestion de l'équipe et la restauration d'une sauvegarde.
 
-## Mettre le site en ligne (gratuit, avec GitHub Pages)
+## Mettre le site en ligne (gratuit, avec Cloudflare Pages)
 
-1. Sur GitHub, ouvre le dépôt, puis **Settings → Pages**.
-2. Dans **Source**, choisis « Deploy from a branch », sélectionne la branche principale et le dossier `/ (root)`, puis clique sur **Save**.
-3. Au bout d'une minute, le site est en ligne sur `https://<ton-pseudo>.github.io/<nom-du-depot>/`.
+Le site est hébergé chez Cloudflare, comme le serveur. Seuls les fichiers du site sont envoyés : les pages `.html` et le dossier `assets/` (pas `tests/`, `worker/` ni ce README).
+
+**Première fois :**
+1. Sur https://dash.cloudflare.com, ouvre **Compute (Workers) → Workers & Pages → Créer → Pages → Importer des ressources** (« Upload assets »).
+2. Donne un nom au projet, par exemple `julvig` : le site sera à l'adresse `https://julvig.pages.dev`.
+3. Glisse le **dossier du site** (ou le fichier `site-julvig.zip`), puis clique sur **Déployer**.
+4. Sur https://dev.twitch.tv/console/apps, ouvre l'application, puis **Gérer**, et ajoute l'URL de redirection `https://julvig.pages.dev/admin.html` (avec le nom choisi à l'étape 2). Sans ça, la connexion Twitch est refusée.
+
+**À chaque mise à jour :** ouvre le projet Pages, puis **Créer un déploiement**, glisse le nouveau dossier ou zip du site et clique sur **Déployer**.
 
 ## Tests
 
