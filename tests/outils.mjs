@@ -87,7 +87,7 @@ export const lancerNavigateur = () => chromium.launch({ executablePath: process.
 
 // Le site parle au Worker simulé au lieu du vrai serveur Cloudflare
 export async function brancherSurWorker(ctx, worker, env) {
-  await ctx.route('**/assets/js/contenu.js', async (r) => {
+  await ctx.route((u) => u.pathname.endsWith('/assets/js/contenu.js'), async (r) => {
     const rep = await r.fetch(); let body = await rep.text();
     body = body.replace(/api: "[^"]*"/, `api: "${API}"`).replace(/twitchClientId: "[^"]*"/, 'twitchClientId: "cid123"');
     r.fulfill({ response: rep, body });

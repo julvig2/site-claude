@@ -56,7 +56,9 @@ Sur chaque rediff publiée depuis l'espace admin, les viewers peuvent se connect
 
 Le **propriétaire** est le pseudo Twitch de la variable `ADMIN_LOGIN` dans Cloudflare. Depuis l'onglet **Équipe**, il peut ajouter des **modérateurs** : ils ont accès à toute l'administration, sauf la gestion de l'équipe et la restauration d'une sauvegarde.
 
-## Mettre le site en ligne (gratuit, avec Cloudflare Pages)
+## Mettre le site en ligne (gratuit, avec Cloudflare)
+
+Le site actuel est en ligne sur **https://julvig.julvig.workers.dev** (projet `julvig` dans Workers & Pages).
 
 Le site est hébergé chez Cloudflare, comme le serveur. Seuls les fichiers du site sont envoyés : les pages `.html` et le dossier `assets/` (pas `tests/`, `worker/` ni ce README).
 
