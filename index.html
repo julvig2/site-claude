@@ -6,25 +6,30 @@
   <title>Accueil</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=2026122201">
-  <script src="assets/js/contenu.js?v=2026122201" defer></script>
-  <script src="assets/js/compte.js?v=2026122201" defer></script>
-  <script src="assets/js/main.js?v=2026122201" defer></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="assets/css/style.css?v=2026122202">
+  <script src="assets/js/contenu.js?v=2026122202" defer></script>
+  <script src="assets/js/compte.js?v=2026122202" defer></script>
+  <script src="assets/js/main.js?v=2026122202" defer></script>
 </head>
 <body data-page="accueil">
   <header id="entete"></header>
   <main>
     <section class="hero">
-      <div class="conteneur">
-        <span class="hero-pastille">Rediffs de stream, à regarder quand tu veux</span>
-        <h1 id="hero-titre"></h1>
-        <p id="hero-slogan"></p>
-        <div class="actions">
-          <a class="btn" href="redifs.html">▶ Voir les rediffs</a>
-          <a class="btn btn-contour" href="autres.html">Info</a>
+      <div class="conteneur hero-grille">
+        <div class="hero-texte">
+          <h1 id="hero-titre"></h1>
+          <p id="hero-slogan"></p>
+          <div class="actions">
+            <a class="btn" href="redifs.html">▶ Voir les rediffs</a>
+            <a class="btn btn-contour" href="autres.html">Info</a>
+          </div>
+          <p class="hero-chiffres" id="hero-chiffres"></p>
         </div>
-        <p class="hero-chiffres" id="hero-chiffres"></p>
+        <a class="enseigne" id="enseigne" target="_blank" rel="noopener" hidden>
+          <span class="enseigne-boite" aria-hidden="true">En direct</span>
+          <span class="enseigne-legende">Pas de live en ce moment</span>
+        </a>
       </div>
     </section>
     <section class="section" id="bandeau-live" hidden></section>

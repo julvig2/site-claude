@@ -671,6 +671,14 @@ function afficherLive(plateforme) {
     b.title = p ? `Je suis en live sur ${p.nom}, viens !` : "Pas de live en ce moment";
     if (p) b.href = p.url();
   });
+  // Enseigne « En direct » de l'accueil : allumée pendant un live
+  const enseigne = $("#enseigne");
+  if (enseigne) {
+    enseigne.hidden = false;
+    enseigne.classList.toggle("allume", !!p);
+    enseigne.href = p ? p.url() : SITE.chaineTwitch ? PLATEFORMES.twitch.url() : PLATEFORMES.kick.url();
+    enseigne.querySelector(".enseigne-legende").textContent = p ? `En live sur ${p.nom}, viens !` : "Pas de live en ce moment";
+  }
   const bandeau = $("#bandeau-live");
   if (!bandeau || (bandeau.dataset.affiche || "") === (plateforme || "")) return;
   if (p) {

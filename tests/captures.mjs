@@ -30,12 +30,14 @@ await worker.fetch(new Request(`${API}/commentaires/${ids[0]}`, { method: 'POST'
 
 const site = await serveurSite();
 const b = await lancerNavigateur();
-const prendre = async (nom, largeur, chemin, jeton) => {
+const prendre = async (nom, largeur, chemin, jeton, enLive = false) => {
   const ctx = await b.newContext({ viewport: { width: largeur, height: largeur < 600 ? 860 : 900 }, deviceScaleFactor: 1 });
   // Miniatures et jaquettes remplacées par des images colorées (le réseau est coupé ici)
   await ctx.route(/i\.ytimg\.com/, (r) => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: miniatureSvg(r.request().url()) }));
   await ctx.route(/static-cdn\.jtvnw\.net/, (r) => r.fulfill({ status: 200, contentType: 'image/png', body: PNG }));
   await ctx.route(/decapi|youtube|ko-fi|player\.|kick\.com/, (r) => r.abort());
+  // (la dernière règle ajoutée passe en premier)
+  if (enLive) await ctx.route(/decapi/, (r) => r.fulfill({ status: 200, contentType: 'text/plain', body: '1 hour, 12 minutes' }));
   await brancherSurWorker(ctx, worker, env);
   const pg = await ctx.newPage();
   if (jeton) { await pg.goto(site.url + '/index.html'); await pg.evaluate((j) => localStorage.setItem('julvig_jeton_twitch', j), jeton); }
@@ -52,6 +54,7 @@ function miniatureSvg(url) {
 
 await prendre('accueil', 1280, 'index.html');
 await prendre('accueil-mobile', 390, 'index.html');
+await prendre('accueil-live', 1280, 'index.html', null, true);
 await prendre('redifs', 1280, 'redifs.html');
 await prendre('video', 1280, 'video.html?id={id}', 'jeton-viewer');
 await prendre('info', 1280, 'autres.html');
