@@ -58,7 +58,7 @@ Le **propriétaire** est le pseudo Twitch de la variable `ADMIN_LOGIN` dans Clou
 
 ## Mettre le site en ligne (gratuit, avec Cloudflare)
 
-Le site actuel est en ligne sur **https://julvig.julvig.workers.dev** (projet `julvig` dans Workers & Pages).
+Le site actuel est en ligne sur **https://julvig.fr** (Cloudflare).
 
 Le site est hébergé chez Cloudflare, comme le serveur. Seuls les fichiers du site sont envoyés : les pages `.html` et le dossier `assets/` (pas `tests/`, `worker/` ni ce README).
 
