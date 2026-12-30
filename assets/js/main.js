@@ -232,7 +232,7 @@ function pageAccueil() {
 
   if (derniere) {
     $("#derniere").innerHTML = `
-      <div class="lecteur">${lecteur(derniere)}</div>
+      <div class="cadre"><div class="lecteur">${lecteur(derniere)}</div></div>
       <div class="derniere-infos">
         <span class="etiquette">Dernière rediff</span>
         <h2>${echapper(derniere.titre)}</h2>
@@ -331,7 +331,7 @@ function pageVideo() {
   }
   document.title = `${redif.titre} — ${SITE.nom}`;
   $("#video").innerHTML = `
-    <div class="lecteur">${lecteur(redif)}</div>
+    <div class="cadre"><div class="lecteur">${lecteur(redif)}</div></div>
     <h1>${echapper(redif.titre)}</h1>
     <p class="meta">${formaterDate(redif.date)}${redif.duree ? ` · ${echapper(redif.duree)}` : ""}${redif.categorie ? ` · ${echapper(redif.categorie)}` : ""}</p>
     <p class="description">${echapper(redif.description || "")}</p>

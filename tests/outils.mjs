@@ -8,7 +8,7 @@ import { chromium } from 'playwright';
 export const RACINE = fileURLToPath(new URL('..', import.meta.url));
 export const API = 'https://api.test';
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json' };
 
 // Sert les fichiers du site sur http://localhost:<port>
 export async function serveurSite() {
